@@ -4,9 +4,15 @@ A Python-based toolkit for learning and experimenting with EEG signal processing
 
 ## Project Status
 
-**Work in Progress — Initial Signal Processing Foundation**
+**Work in Progress — Signal Processing and Simulated EEG Analysis**
 
-Currently uses simulated EEG-like signals. Real EEG dataset integration and motor imagery decoding are planned.
+The toolkit currently supports fundamental signal processing,
+multi-channel EEG data structures, event and epoch handling,
+and simulated Mu rhythm ERD/ERS analysis.
+
+All current EEG experiments use synthetic signals.
+Real EEG dataset integration, motor imagery classification,
+and cross-subject/cross-session evaluation are planned.
 
 ## Features Implemented
 
@@ -66,3 +72,14 @@ These results apply to the simulated experiment and should not be interpreted as
 ## Research Direction
 
 Robust Motor Imagery EEG Decoding Under Cross-Subject and Cross-Session Distribution Shifts for Brain–Computer Interfaces.
+### EEG Analysis with MNE-Python
+
+- Multi-channel simulated EEG recording using MNE RawArray
+- EEG channel selection and time cropping
+- Simulated motor imagery event creation
+- EEG epoch extraction and class-based epoch selection
+- Left-hand and right-hand trial visualization
+- Simulated Mu rhythm analysis (8–13 Hz)
+- Mu band-power feature extraction
+- ERD/ERS percentage calculation
+- ERD/ERS visualization relative to baseline
