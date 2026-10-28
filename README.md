@@ -1,85 +1,90 @@
+
 # EEG Signal Processing Toolkit
 
-A Python-based toolkit for learning and experimenting with EEG signal processing techniques, developed as a foundation for motor imagery Brain–Computer Interface (BCI) research.
+## Technical Feasibility Proof of Concept
 
-## Project Status
+A Python-based EEG signal processing and motor imagery classification toolkit developed as a technical feasibility demonstration for a final-year research project.
 
-**Work in Progress — Signal Processing and Simulated EEG Analysis**
+### Research Context
 
-The toolkit currently supports fundamental signal processing,
-multi-channel EEG data structures, event and epoch handling,
-and simulated Mu rhythm ERD/ERS analysis.
+**Proposed FYP:** Robust Motor Imagery EEG Decoding Under Cross-Subject and Cross-Session Distribution Shifts for Brain–Computer Interfaces.
 
-All current EEG experiments use synthetic signals.
-Real EEG dataset integration, motor imagery classification,
-and cross-subject/cross-session evaluation are planned.
+This toolkit demonstrates the practical implementation of fundamental EEG preprocessing, feature extraction, classification, and evaluation techniques.
 
-## Features Implemented
+It is an initial proof of concept, not the completed FYP research system.
 
-- Synthetic signal generation using NumPy
-- Time-domain signal visualization
-- Fast Fourier Transform (FFT) analysis
-- Power Spectral Density (PSD) estimation using Welch's method
-- Frequency band-power calculation
-- Butterworth band-pass filtering
-- Noise reduction evaluation using Mean Squared Error (MSE)
-- Automated comparison of different filter settings
-- Filter performance visualization
+## Dataset
 
-## Technologies
+- Source: PhysioNet EEG Motor Movement/Imagery Dataset
+- Participant: S001
+- Recording runs: 4, 8, and 12
+- EEG channels: 64
+- Sampling frequency: 160 Hz
+- Motor imagery trials: 45
+- Classes: Left-hand and right-hand motor imagery
 
-- Python
-- NumPy
-- SciPy
-- Matplotlib
+Dataset: https://physionet.org/content/eegmmidb/1.0.0/
 
-## Getting Started
+Raw EDF recordings are excluded from Git.
 
-Install dependencies:
+## Processing Pipeline
+
+1. Load real EEG recordings using MNE-Python.
+2. Apply 8–30 Hz band-pass filtering.
+3. Extract 0–3 second motor imagery epochs.
+4. Extract features using Common Spatial Patterns (CSP).
+5. Classify motor imagery using Linear Discriminant Analysis (LDA).
+6. Evaluate using leave-one-run-out validation.
+7. Generate classification performance metrics and a confusion matrix.
+
+CSP and LDA are fitted only on training runs within each evaluation fold.
+
+## Preliminary Results
+
+| Held-out Run | Accuracy | Balanced Accuracy |
+|---|---:|---:|
+| Run 4 | 73.33% | 71.43% |
+| Run 8 | 66.67% | 66.07% |
+| Run 12 | 60.00% | 60.71% |
+| Overall | 66.67% | 66.30% |
+
+Overall confusion matrix:
+
+| Actual / Predicted | Left | Right |
+|---|---:|---:|
+| Left | 19 | 4 |
+| Right | 11 | 11 |
+
+![Motor Imagery Confusion Matrix](poc_confusion_matrix.png)
+
+## Installation
 
 ```bash
-python -m pip install numpy scipy matplotlib
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Run the filter comparison experiment:
+Download `S001R04.edf`, `S001R08.edf`, and `S001R12.edf` from the PhysioNet EEG Motor Movement/Imagery Dataset and place them in the project directory.
+
+## Run the Evaluation
 
 ```bash
-python compare_filters.py
+python evaluate_poc.py
 ```
 
-## Example Results
+The script loads the recordings, preprocesses EEG signals, trains CSP + LDA models, evaluates held-out recording runs, and saves a confusion matrix visualization.
 
-In a simulated experiment using a 10 Hz sine wave with added 50 Hz interference, a 6–30 Hz Butterworth band-pass filter achieved the lowest MSE among five tested configurations.
+## Limitations
 
-**Lowest MSE:** 0.000994
+- The experiment uses only one participant.
+- The dataset contains 45 motor imagery trials across three runs.
+- The evaluation measures generalization across recording runs, not across participants or independently recorded sessions.
+- Results are preliminary and do not demonstrate robust cross-subject or cross-session decoding.
+- Further experimentation, artifact handling, statistical analysis, and larger datasets are required.
 
-These results apply to the simulated experiment and should not be interpreted as performance on real EEG recordings.
+## Purpose
 
-## Example Visualization
+This proof of concept demonstrates the ability to implement core EEG signal processing and machine learning techniques required for the proposed FYP.
 
-![Filter Comparison](filter_mse_comparison.png)
-
-## Planned Improvements
-
-- Multi-channel EEG processing with MNE-Python
-- Real EEG dataset loading
-- Event detection and epoch extraction
-- Mu and Beta rhythm analysis
-- Motor imagery feature extraction
-- Machine learning classification
-- Cross-subject and cross-session evaluation
-
-## Research Direction
-
-Robust Motor Imagery EEG Decoding Under Cross-Subject and Cross-Session Distribution Shifts for Brain–Computer Interfaces.
-### EEG Analysis with MNE-Python
-
-- Multi-channel simulated EEG recording using MNE RawArray
-- EEG channel selection and time cropping
-- Simulated motor imagery event creation
-- EEG epoch extraction and class-based epoch selection
-- Left-hand and right-hand trial visualization
-- Simulated Mu rhythm analysis (8–13 Hz)
-- Mu band-power feature extraction
-- ERD/ERS percentage calculation
-- ERD/ERS visualization relative to baseline
+It provides a practical foundation for future research into motor imagery EEG decoding under distribution shifts.

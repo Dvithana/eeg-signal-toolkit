@@ -1,8 +1,8 @@
 # Python cache
+.venv/
 __pycache__/
 *.pyc
 *.pyo
-
 # Virtual environments
 .venv/
 venv/
@@ -19,3 +19,11 @@ env/
 
 # Jupyter checkpoints
 .ipynb_checkpoints/
+# EEG recordings
+*.edf
+
+# Generated temporary files
+*.fif
+
+# Local documentation backup
+README_backup.md
