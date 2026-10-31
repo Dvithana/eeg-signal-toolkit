@@ -1,29 +1,16 @@
-# Python cache
-.venv/
+# EEG recordings and caches (downloaded / regenerated)
+*.edf
+cache/
+mne_data/
+
+# Python
 __pycache__/
 *.pyc
-*.pyo
-# Virtual environments
 .venv/
 venv/
-env/
+.pytest_cache/
 
-# Editor and system files
+# Editors / OS
 .vscode/
 .idea/
 .DS_Store
-
-# Temporary files
-*.log
-*.tmp
-
-# Jupyter checkpoints
-.ipynb_checkpoints/
-# EEG recordings
-*.edf
-
-# Generated temporary files
-*.fif
-
-# Local documentation backup
-README_backup.md

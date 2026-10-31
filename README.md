@@ -1,90 +1,99 @@
+# EEG Signal Toolkit — Cross-Subject Motor Imagery Decoding
 
-# EEG Signal Processing Toolkit
+Preliminary experiments for my final-year research project:
 
-## Technical Feasibility Proof of Concept
+> **Robust Motor Imagery EEG Decoding Under Cross-Subject and Cross-Session
+> Distribution Shifts for Brain–Computer Interfaces**
 
-A Python-based EEG signal processing and motor imagery classification toolkit developed as a technical feasibility demonstration for a final-year research project.
+Motor imagery BCIs decode imagined left- or right-hand movement from EEG. A model
+trained on some people usually works worse for a new person, who then has to
+record calibration data first. Papers mostly report **average** accuracy, which
+hides the users a BCI fails for. This repository measures both: the average and
+the **lowest 20% of users**.
 
-### Research Context
+## What the experiment does
 
-**Proposed FYP:** Robust Motor Imagery EEG Decoding Under Cross-Subject and Cross-Session Distribution Shifts for Brain–Computer Interfaces.
+| Step | Detail |
+|---|---|
+| Data | PhysioNet EEG Motor Movement/Imagery (EEGMMIDB): runs 4, 8, 12 (imagined left vs right fist), 64 channels, 160 Hz, ~45 trials per person. 104 usable subjects (88, 89, 92, 100, 104 excluded for differing sampling rate / truncated runs). |
+| Preprocessing | 8–30 Hz band-pass (mu + beta), 0–3 s epochs after cue |
+| Pipelines | **CSP+LDA** (CSP on OAS-shrunk trial covariances, 6 filters) · **TS+LR** (Riemannian tangent space + logistic regression) · **RA-TS+LR** (same, with per-subject Riemannian re-centering using only *unlabelled* trials of each person, Zanini et al. 2018) |
+| Within-subject | Leave-one-run-out inside each person: an estimate of what that person's own EEG allows |
+| Cross-subject | Leave-one-subject-out: the test person is never used for training or tuning |
+| Covariances | One OAS-shrunk spatial covariance per trial, computed once (uses only that trial, so no leakage) |
+| Metrics | Balanced accuracy: mean ± SD, median, **mean of lowest 20% of users**, % of users below 70%, paired Wilcoxon tests, and each user's *shortfall* (within − cross) |
 
-This toolkit demonstrates the practical implementation of fundamental EEG preprocessing, feature extraction, classification, and evaluation techniques.
+The **shortfall** is the link to the FYP: users who score well below what their
+own EEG allows are the ones the proposed training re-weighting will target.
 
-It is an initial proof of concept, not the completed FYP research system.
+## Results
 
-## Dataset
+See **[results/RESULTS.md](results/RESULTS.md)** for the full table and figures.
 
-- Source: PhysioNet EEG Motor Movement/Imagery Dataset
-- Participant: S001
-- Recording runs: 4, 8, and 12
-- EEG channels: 64
-- Sampling frequency: 160 Hz
-- Motor imagery trials: 45
-- Classes: Left-hand and right-hand motor imagery
+![Per-user new-user accuracy](results/per_user_cross_subject.png)
 
-Dataset: https://physionet.org/content/eegmmidb/1.0.0/
-
-Raw EDF recordings are excluded from Git.
-
-## Processing Pipeline
-
-1. Load real EEG recordings using MNE-Python.
-2. Apply 8–30 Hz band-pass filtering.
-3. Extract 0–3 second motor imagery epochs.
-4. Extract features using Common Spatial Patterns (CSP).
-5. Classify motor imagery using Linear Discriminant Analysis (LDA).
-6. Evaluate using leave-one-run-out validation.
-7. Generate classification performance metrics and a confusion matrix.
-
-CSP and LDA are fitted only on training runs within each evaluation fold.
-
-## Preliminary Results
-
-| Held-out Run | Accuracy | Balanced Accuracy |
-|---|---:|---:|
-| Run 4 | 73.33% | 71.43% |
-| Run 8 | 66.67% | 66.07% |
-| Run 12 | 60.00% | 60.71% |
-| Overall | 66.67% | 66.30% |
-
-Overall confusion matrix:
-
-| Actual / Predicted | Left | Right |
-|---|---:|---:|
-| Left | 19 | 4 |
-| Right | 11 | 11 |
-
-![Motor Imagery Confusion Matrix](poc_confusion_matrix.png)
-
-## Installation
+## Run it
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+python -m pytest                   # fast checks on synthetic data, no download
+python run_cross_subject.py --n-subjects 20   # quick run (a few minutes + ~150 MB download)
+python run_cross_subject.py                   # all 104 subjects (~20-40 min + ~800 MB download)
 ```
 
-Download `S001R04.edf`, `S001R08.edf`, and `S001R12.edf` from the PhysioNet EEG Motor Movement/Imagery Dataset and place them in the project directory.
+The EEG files download automatically through MNE on the first run (≈ 2.5 MB per
+file, 3 files per subject) and preprocessed trials are cached in `cache/`.
+Outputs go to `results/`: per-subject scores, summary table, statistical tests,
+figures and `RESULTS.md`.
 
-## Run the Evaluation
+## Repository layout
 
-```bash
-python evaluate_poc.py
+```
+bci/                    reusable package
+  data.py               download + preprocess PhysioNet MI trials
+  pipelines.py          CSP+LDA, TS+LR, RA-TS+LR
+  evaluation.py         within/cross-subject protocols, worst-user metrics, stats
+  plots.py              figures
+run_cross_subject.py    main experiment
+tests/                  synthetic-data tests (pytest)
+poc/                    first proof of concept (one subject, leave-one-run-out)
+learning/               signal-processing exercises built while learning
+                        (FFT, Welch PSD, filtering, ERD/ERS, MNE basics)
 ```
 
-The script loads the recordings, preprocesses EEG signals, trains CSP + LDA models, evaluates held-out recording runs, and saves a confusion matrix visualization.
+### Earlier proof of concept (`poc/`)
+
+The first version decoded one participant (S001) with CSP+LDA and
+leave-one-run-out validation: **66.7% accuracy / 66.3% balanced accuracy** on
+45 trials. To rerun it, place `S001R04.edf`, `S001R08.edf` and `S001R12.edf`
+inside `poc/` and run `python evaluate_poc.py` from that folder.
 
 ## Limitations
 
-- The experiment uses only one participant.
-- The dataset contains 45 motor imagery trials across three runs.
-- The evaluation measures generalization across recording runs, not across participants or independently recorded sessions.
-- Results are preliminary and do not demonstrate robust cross-subject or cross-session decoding.
-- Further experimentation, artifact handling, statistical analysis, and larger datasets are required.
+- PhysioNet has a single session per person, so this measures **cross-subject**
+  shift only. Cross-session (day-to-day) shift will be studied in the FYP on
+  OpenBMI (54 people, two days each).
+- ~45 trials per person makes per-user accuracy noisy; per-user values should be
+  read together with the group statistics.
+- Re-centering (RA-TS+LR) uses the new user's *unlabelled* trials; it needs no
+  labels but is not strictly zero-data.
+- Hyperparameters are fixed defaults, not tuned, to avoid any leakage from test
+  users.
 
-## Purpose
+## Next steps (FYP)
 
-This proof of concept demonstrates the ability to implement core EEG signal processing and machine learning techniques required for the proposed FYP.
+1. EEGNet baseline (PyTorch) under the same protocol.
+2. Shortfall-based re-weighting of training users, compared with GroupDRO, VREx
+   and removing weak training users.
+3. Calibration budget curve: accuracy with 0, 10, 20 and 40 trials from a new user.
+4. Move to OpenBMI for cross-session evaluation.
 
-It provides a practical foundation for future research into motor imagery EEG decoding under distribution shifts.
+## References
+
+- Goldberger et al. (2000). PhysioBank, PhysioToolkit, and PhysioNet. *Circulation* 101(23).
+- Schalk et al. (2004). BCI2000: a general-purpose brain-computer interface system. *IEEE TBME* 51(6).
+- Zanini et al. (2018). Transfer learning: a Riemannian geometry framework with applications to brain–computer interfaces. *IEEE TBME* 65(5).
+- Barachant et al. (2012). Multiclass brain–computer interface classification by Riemannian geometry. *IEEE TBME* 59(4).

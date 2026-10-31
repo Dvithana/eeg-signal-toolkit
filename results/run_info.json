@@ -1,0 +1,39 @@
+{
+  "n_subjects": 104,
+  "n_trials": 4680,
+  "synthetic": false,
+  "best_cross_pipeline": "RA-TS+LR",
+  "wilcoxon": [
+    {
+      "a": "CSP+LDA",
+      "b": "TS+LR",
+      "mean_diff": 0.011132775738754005,
+      "W": 2420.0,
+      "p": 0.49060943600769835,
+      "n": 104
+    },
+    {
+      "a": "CSP+LDA",
+      "b": "RA-TS+LR",
+      "mean_diff": -0.06534950556689686,
+      "W": 978.5,
+      "p": 1.3485264538913532e-08,
+      "n": 104
+    },
+    {
+      "a": "TS+LR",
+      "b": "RA-TS+LR",
+      "mean_diff": -0.07648228130565086,
+      "W": 578.5,
+      "p": 8.106444902628775e-12,
+      "n": 104
+    }
+  ],
+  "shortfall_corr": {
+    "spearman_rho": 0.6560329117914844,
+    "p": 4.065966701411492e-14
+  },
+  "seed": 0,
+  "python": "3.12.3",
+  "runtime_min": 82.8
+}
