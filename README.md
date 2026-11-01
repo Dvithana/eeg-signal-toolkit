@@ -1,5 +1,7 @@
 # EEG Signal Toolkit — Cross-Subject Motor Imagery Decoding
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23854821.svg)](https://doi.org/10.5281/zenodo.23854821)
+
 Preliminary experiments for my final-year research project:
 
 > **Robust Motor Imagery EEG Decoding Under Cross-Subject and Cross-Session
