@@ -33,10 +33,14 @@ def per_user_bars(df, pipeline, path, threshold=0.70):
     _style(ax)
     ax.bar(np.arange(len(vals)), vals, width=0.8, color=colors, edgecolor=SURFACE, linewidth=1)
     ax.hlines(threshold * 100, -0.5, len(vals) - 0.5, color=INK2, linewidth=1, linestyle="--")
-    ax.text(len(vals) - 0.3, threshold * 100, f"{int(threshold*100)}% usability",
-            ha="left", va="center", fontsize=8, color=INK2)
     ax.hlines(vals.mean(), -0.5, len(vals) - 0.5, color=INK, linewidth=1)
-    ax.text(len(vals) - 0.3, vals.mean(), f"mean {vals.mean():.1f}%", ha="left", va="center", fontsize=8, color=INK)
+    # if the two lines are close, push one label up and the other down so they don't overlap
+    gap = 2.5 if abs(vals.mean() - threshold * 100) < 3 else 0
+    up = 1 if threshold * 100 >= vals.mean() else -1
+    ax.text(len(vals) - 0.3, threshold * 100 + up * gap, f"{int(threshold*100)}% usability",
+            ha="left", va="center", fontsize=8, color=INK2)
+    ax.text(len(vals) - 0.3, vals.mean() - up * gap, f"mean {vals.mean():.1f}%",
+            ha="left", va="center", fontsize=8, color=INK)
     ax.set_xticks([])
     ax.set_xlim(-0.7, len(vals) - 0.4 + 0.12 * len(vals) + 1)
     ax.set_xlabel(f"Users, sorted by accuracy (n = {len(vals)})", color=INK2, fontsize=9)
