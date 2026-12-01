@@ -85,11 +85,25 @@ def main():
     meta = dict(
         n_subjects=int(len(np.unique(subjects))), n_trials=int(len(y)), synthetic=args.synthetic,
         best_cross_pipeline=best, wilcoxon=tests, shortfall_corr=corr, seed=args.seed,
-        python=platform.python_version(), runtime_min=round((time.time() - t0) / 60, 1),
+        python=platform.python_version(), packages=package_versions(),
+        runtime_min=round((time.time() - t0) / 60, 1),
     )
     (out / "run_info.json").write_text(json.dumps(meta, indent=2, default=float))
     write_results_md(out / "RESULTS.md", summary, tests, short, corr, best, meta)
     print(f"\nSaved results to {out}/ in {meta['runtime_min']} min")
+
+
+def package_versions():
+    """Versions of the packages that affect results, saved with every run."""
+    from importlib.metadata import PackageNotFoundError, version
+
+    out = {}
+    for pkg in ("numpy", "scipy", "mne", "scikit-learn", "pyriemann", "pandas"):
+        try:
+            out[pkg] = version(pkg)
+        except PackageNotFoundError:
+            out[pkg] = None
+    return out
 
 
 def write_results_md(path, summary, tests, short, corr, best, meta):

@@ -2,6 +2,9 @@
 *.edf
 cache/
 mne_data/
+docker-data/
+results_smoke/
+results_small/
 
 # Python
 __pycache__/

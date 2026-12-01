@@ -1,5 +1,6 @@
 # EEG Signal Toolkit — Cross-Subject Motor Imagery Decoding
 
+[![CI](https://github.com/Dvithana/eeg-signal-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/Dvithana/eeg-signal-toolkit/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23854821.svg)](https://doi.org/10.5281/zenodo.23854821)
 
 Preliminary experiments for my final-year research project:
@@ -36,15 +37,36 @@ See **[results/RESULTS.md](results/RESULTS.md)** for the full table and figures.
 
 ## Run it
 
+**Option A: Docker (same environment on any computer)**
+
+```bash
+docker build -t eeg-signal-toolkit .
+docker run --rm eeg-signal-toolkit python -m pytest -q          # tests
+docker run --rm -v "$PWD/docker-data:/data" eeg-signal-toolkit  # 5 real subjects
+```
+
+Downloaded EEG and results are written to `docker-data/` on your computer.
+
+**Option B: Python virtual environment**
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-lock.txt   # exact tested versions
 
-python -m pytest                   # fast checks on synthetic data, no download
-python run_cross_subject.py --n-subjects 20   # quick run (a few minutes + ~150 MB download)
-python run_cross_subject.py                   # all 104 subjects (~20-40 min + ~800 MB download)
+make test        # fast checks on synthetic data, no download
+make smoke       # whole experiment on synthetic data, a few seconds
+make run-small   # real data, 5 subjects (~40 MB download)
+make run-all     # all 104 subjects (~800 MB download, long run)
 ```
+
+`make help` lists all commands. Without `make` (e.g. plain Windows), run the
+equivalent commands directly: `python -m pytest`,
+`python run_cross_subject.py --n-subjects 5`, `python run_cross_subject.py`.
+
+Every push runs the tests, a synthetic end-to-end run and a Docker build on
+GitHub Actions (badge above). Each run also saves the exact package versions in
+`results/run_info.json`.
 
 The EEG files download automatically through MNE on the first run (≈ 2.5 MB per
 file, 3 files per subject) and preprocessed trials are cached in `cache/`.
@@ -61,6 +83,10 @@ bci/                    reusable package
   plots.py              figures
 run_cross_subject.py    main experiment
 tests/                  synthetic-data tests (pytest)
+Dockerfile              container with the exact environment
+Makefile                one-word commands (make test, make run-small, ...)
+requirements-lock.txt   exact package versions (requirements.txt = minimums)
+.github/workflows/      CI: tests + smoke run + Docker build on every push
 poc/                    first proof of concept (one subject, leave-one-run-out)
 learning/               signal-processing exercises built while learning
                         (FFT, Welch PSD, filtering, ERD/ERS, MNE basics)
