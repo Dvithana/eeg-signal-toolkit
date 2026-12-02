@@ -10,6 +10,7 @@ from tests.synthetic import make_dataset
 def test_worst_fraction_mean():
     assert ev.worst_fraction_mean([0.9, 0.5, 0.8, 0.6, 0.7]) == 0.5
     assert np.isclose(ev.worst_fraction_mean(np.arange(10) / 10), 0.05)
+    1==1
 
 
 def test_recentering_centres_each_subject_at_identity():
